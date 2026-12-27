@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="116 104 409 398" role="img" aria-label="PlayStation Prokat">
+ <defs>
+  <clipPath id="s"><path fill-rule="evenodd" clip-rule="evenodd" d="M273 276 159 315C119 329 117 358 148 365l40 9c32 7 61 3 85-5v-27l-44 11c-25 5-56-4-27-14l71-24Zm62 45c47-18 67-27 101-27 31 0 81 13 77 38-2 14-16 19-34 26L335 408v-34l109-42c31-12 1-20-23-13l-86 29Z"/></clipPath>
+ </defs>
+ <g clip-path="url(#s)">
+  <path fill="#ffce00" d="M100 260h425v170H100z"/>
+  <path fill="#00b4ae" d="m120 303 131-55 271 96-134 52z"/>
+  <path fill="#3273bc" d="M200 267h335v111z"/>
+ </g>
+ <path fill="#e6002d" d="M273 114 351 136c57 17 83 47 83 94 0 45-27 67-74 54V183c0-20-25-20-25-10v235l-62-21z"/>
+ <g fill="white" fill-rule="evenodd">
+  <path d="M143 489v-42h40c24 0 24 29 0 29h-26v13zm14-32v9h22c8 0 8-9 0-9zM203 489v-42h39c18 0 22 17 9 23 10 3 5 11 10 19h-16c-3-8 2-14-10-14h-18v14zm14-32v8h22c7 0 7-8 0-8zM291 446q30 0 30 22t-30 22q-30 0-30-22t30-22zm0 11q-15 0-15 11t15 11q15 0 15-11t-15-11zM326 447h14v16l22-16h19l-24 18 25 24h-20l-16-16-6 4v12h-14zM378 489l24-42h17l24 42h-16l-4-8h-26l-4 8zm24-17h16l-8-15zM440 447h56v11h-21v31h-14v-31h-21z"/>
+ </g>
+</svg>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.push-staging/
+.env.*
+data/
+dev/
+.env
+*.sqlite*
+*.zip
+*.log
+.work/
+

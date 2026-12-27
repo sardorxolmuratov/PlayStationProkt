@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 245"><defs>
+<linearGradient id="b" x1=".35" x2=".8" y1="0" y2=".85"><stop stop-color="#484a51"/><stop offset="1" stop-color="#17181e"/></linearGradient>
+<linearGradient id="f" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#1c1f25"/><stop offset="1" stop-color="#060709"/></linearGradient>
+<g id="unit"><path d="M33 85L286 32l130 65-254 61z" fill="url(#b)"/>
+<path d="M33 85l129 73-10 19-128-73z" fill="#282931"/>
+<path d="M162 158l254-61-10 19-254 61z" fill="url(#f)"/><path d="M35 86l127 72 253-61" fill="none" stroke="#585961" stroke-width=".8"/></g></defs>
+<g transform="translate(4 -5) rotate(3 225 125)"><path d="M30 101l135 67 245-58-8 43-249 64-123-77Z" fill="#05060a"/><use href="#unit" y="48"/><path d="M150 196L412 131" stroke="#4a87ff" stroke-width="4"/><use href="#unit" y="24"/><use href="#unit"/>
+<path d="M165 173l139-34" stroke="#0b0c0e" stroke-width="7"/>
+<path fill="#747882" d="M290 149l20-5v5l-20 5zm25-6 20-5v5l-20 5z"/>
+<path fill="none" stroke="#000" d="M291 152l18-5m7-1 18-5" stroke-width="3"/>
+<text font-family="Arial" transform="matrix(.95 -.23 0 1 369 122)" fill="#bbbcc1" font-style="italic" font-size="12">PS4</text>
+<path transform="matrix(1 -.22 .81 .55 197 99)" fill="#b6b9bf" d="M7-22q38 5 30 24c-3 5-10 3-13 2v-17q-4-4-4 1v31l-13-5zm-4 22v5q-18 5-4 5l4-1v5c-18 2-31-5-16-9zm21 11q20-10 31-5c10 5-6 10-31 15v-5q29-9 0-1Z"/>
+</g></svg>
