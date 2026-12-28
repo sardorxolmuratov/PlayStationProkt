@@ -39,5 +39,15 @@ export const covers=new Map([
   ["Call of Duty: Black Ops 4",113],
   ["Injustice 2",114],
   ["TMNT: Shredder’s Revenge",115],
-  ["Marvel’s Avengers",116]
+  ["Marvel’s Avengers",116],
+  ["UFC 3",117],
+  ["PES 27",118]
 ]);
+
+export function coverSrc(name){
+ const id=covers.get(name);
+ return 'assets/game'+id+([117,118].includes(id)?'.svg':'.webp');
+}
+
+// Keep existing cart and favorite keys while accepting familiar names.
+export const gameLabel=name=>name==='EA Sports FC 27'?'FIFA 27 (EA Sports FC 27)':name;

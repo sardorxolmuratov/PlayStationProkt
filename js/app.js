@@ -1,11 +1,13 @@
-import {models, offers, library, money, quote, mismatch, delivery} from './catalog.js';
+import {onRequest, models, offers, library, money, quote, mismatch, delivery} from './catalog.js';
 
-import {covers} from './covers.js';
+import {covers, coverSrc, gameLabel} from './covers.js';
 const $=q=>document.querySelector(q);
 const icon=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const btn=(act,title,cls='pill black',data='')=>`<button type="button" class="${cls}" data-act="${act}" ${data}>${title}</button>`;
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
+const weekendNote="Shanba va yakshanba kunlari PS5 narxi o‘zgarishi mumkin.";
+const priceNotice=model=>model==='PS5'?'<p class="warn">'+weekendNote+' Narxni telefon orqali aniqlashtiring.</p>':'';
 const moneyRow=(name,n)=>row(name,`<strong>${money(n)}</strong>`);
 const panel=$('#panel'), inner=$('#inner'), toast=$('#toast');
 const header=$('#header');
@@ -93,15 +95,15 @@ function paint(){
  renderGames();
 }
 function normalize(str){
- return str.toLowerCase().replace(/[^a-z0-9]/g,'').replace('grandtheftauto','gta').replace('needforspeed','nfs').replace('mortalkombat','mk').replace('reddeadredemption','rdr').replace('callofduty','cod').replace('vedmak','witcher').replace('orgimchakodam','spiderman').replace(/^easportsfc|^eafc|^fc/,'fifa').replace('forza5','forzahorizon5');
+ return str.toLowerCase().replace(/[^a-z0-9]/g,'').replace('grandtheftauto','gta').replace('needforspeed','nfs').replace('mortalkombat','mk').replace('reddeadredemption','rdr').replace('callofduty','cod').replace('vedmak','witcher').replace('orgimchakodam','spiderman').replace(/^easportsfc|^eafc|^fc/,'fifa').replace('forza5','forzahorizon5').replace(/^pes21$/, 'pes2021').replace(/^efootball(?:20)?27$/, 'pes27');
 }
 function gameButtons(g,id){
  const inKit=cart&&kitOf(cart).games.includes(g);
  const added=cart?.extras.includes(g);
  const label=inKit?'To‘plamda bor':added?'Savatdan olish':'O‘yinni so‘rash';
  const attrs=`data-id="${id}"`;
- return btn('like',icon('heart'),'round like',`${attrs} aria-pressed="${favorites.includes(g)}" aria-label="${esc(g)} sevimlilarda"`)+
- btn('add',icon(inKit||added?'check':'plus'),'round add'+(inKit?' included':added?' chosen':''),`${attrs} aria-label="${esc(g)}. ${label}" title="${label}" ${inKit?'disabled':''}`);
+ return btn('like',icon('heart'),'round like',`${attrs} aria-pressed="${favorites.includes(g)}" aria-label="${esc(gameLabel(g))} sevimlilarda"`)+
+ btn('add',icon(inKit||added?'check':'plus'),'round add'+(inKit?' included':added?' chosen':''),`${attrs} aria-label="${esc(gameLabel(g))}. ${label}" title="${label}" ${inKit?'disabled':''}`);
 }
 function renderGames(){
  $('#filters').innerHTML=['',...models].map(m=>btn('filter',m||'Barchasi','',`data-id="${m}" aria-pressed="${m===filter}"`)).join('');
@@ -110,9 +112,11 @@ function renderGames(){
  $('.more').hidden=result.length<=limit;
  $('#games').innerHTML=result.slice(0,limit).map(g=>{
   const i=names.indexOf(g);
-  const status=cart&&kitOf(cart).games.includes(g)?'To‘plamda':cart?.extras.includes(g)?'Savatda':'';
-  return `<article class="game"><div class="game-art" style="--art:${['#076bb9','#973020','#23746e','#864abc','#ba5c0b'][i%5]}"><b>${esc(g)}</b><img loading="lazy" alt="" src="assets/game${covers.get(g)}.webp"></div>
-  <div class="row"><div><h3>${esc(g)}</h3><p>${library.get(g).map(m=>m==='PS3'?'PS3*':m).join(' · ')} ${status?' <em>'+status+'</em>':''}</p></div>${gameButtons(g,i)}</div></article>`;
+  const platform=filter||cart?.model;
+  const onlyRequest=platform?onRequest(platform,g):library.get(g).every(m=>onRequest(m,g));
+  const status=cart&&kitOf(cart).games.includes(g)?'To‘plamda':cart?.extras.includes(g)?'Savatda':onlyRequest?'So‘rov asosida':'';
+  return `<article class="game"><div class="game-art" style="--art:${['#076bb9','#973020','#23746e','#864abc','#ba5c0b'][i%5]}"><b>${esc(gameLabel(g))}</b><img loading="lazy" alt="" src="${coverSrc(g)}"></div>
+  <div class="row"><div><h3>${esc(gameLabel(g))}</h3><p>${library.get(g).map(m=>m==='PS3'?'PS3*':m).join(' · ')} ${status?' <em>'+status+'</em>':''}</p></div>${gameButtons(g,i)}</div></article>`;
  }).join('')||'<p class="noresult">O‘yin topilmadi. Nomini yoki konsol filtrini o‘zgartiring.</p>';
 }
 $('#games').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true);
@@ -123,12 +127,12 @@ function browse(){
  $('#oyinlar').scrollIntoView();
 }
 function favoriteWindow(){
- show('favorites','Sevimlilar',(favorites.length?favorites.map(g=>`<div class="savedgame row"><img alt="" src="assets/game${covers.get(g)}.webp"><div>${esc(g)}<small>${library.get(g).map(m=>m==='PS3'?'PS3*':m).join(' · ')}</small></div>${gameButtons(g,names.indexOf(g))}</div>`).join(''):'<p>Yoqtirgan o‘yinlaringizni yurak tugmasi bilan saqlang.</p>')+
+ show('favorites','Sevimlilar',(favorites.length?favorites.map(g=>`<div class="savedgame row"><img alt="" src="${coverSrc(g)}"><div>${esc(gameLabel(g))}<small>${library.get(g).map(m=>m==='PS3'?'PS3*':m).join(' · ')}</small></div>${gameButtons(g,names.indexOf(g))}</div>`).join(''):'<p>Yoqtirgan o‘yinlaringizni yurak tugmasi bilan saqlang.</p>')+
  `<div class="buttons">${btn('browse','O‘yinlarni ko‘rish')}${cart?btn('cart','Savat','pill red'):''}</div>`);
 }
 function addGame(g){
  if(!cart){
-  show('choose','Konsolni tanlang',`<p>O‘yin qo‘shishdan oldin PS3, PS4 yoki PS5 tanlang.</p><div class="choose">${models.map(m=>btn('select',`<img src="assets/${m.toLowerCase()}.svg" alt="">${m}`,'mini',`data-model="${m}"`)).join('')}</div>`);
+  show('choose','Konsolni tanlang',`<p>O‘yin qo‘shishdan oldin PS3, PS4 yoki PS5 tanlang.</p><div class="choose">${models.map(m=>btn('select-for',`<img src="assets/${m.toLowerCase()}.svg" alt="">${m}`,'mini',`data-model="${m}" data-id="${names.indexOf(g)}" ${library.get(g).includes(m)?'':'disabled'}`)).join('')}</div>`);
   return;
  }
  if(!library.get(g).includes(cart.model))return tell(mismatch);
@@ -138,7 +142,7 @@ function addGame(g){
  save();
  if(view==='cart')cartWindow();
  else if(view==='favorites')favoriteWindow();
- tell(g+(added?' savatdan olindi.':' savatga qo‘shildi.'));
+ tell(gameLabel(g)+(added?' savatdan olindi.':' savatga qo‘shildi.'));
 }
 function segments(act,values,value,label=String){
  return `<div class="seg ${act}">${values.map(n=>btn(act,label(n),'',`data-id="${n}" aria-pressed="${value===n}"`)).join('')}</div>`;
@@ -146,12 +150,15 @@ function segments(act,values,value,label=String){
 function gameList(kit){
  if(!kit.games.length)return '<p class="sub">PS3 uchun asosiy mashhur o‘yinlar bor. Kerakli o‘yin nomini savatda yozib, mavjudligini aniqlashtiring.</p>';
  const note=kit.games.includes('GTA 6')?'Har bir PS5 da GTA 6 bor. Qolgan o‘yinlar ro‘yxatini buyurtma vaqtida aniqlashtiring.':'Ro‘yxat taxminiy. Kerakli o‘yin borligini buyurtma vaqtida aniqlashtiring.';
- return `<div class="chips">${kit.games.map(g=>`<span>${esc(g)}</span>`).join('')}</div><p class="sub">${note}</p>`;
+ return `<div class="chips">${kit.games.map(g=>`<span>${esc(gameLabel(g))}</span>`).join('')}</div><p class="sub">${note}</p>`;
 }
+let requestedGame;
 function configure(){
  const {model,kit}=draft;
  const o=offers[model],chosen=kitOf(draft);
- draft.extras=(cart?.extras||[]).filter(g=>library.get(g).includes(model)&&!chosen.games.includes(g));
+ const requests=new Set(cart?.extras);
+ if(requestedGame)requests.add(requestedGame);
+ draft.extras=[...requests].filter(g=>library.get(g).includes(model)&&!chosen.games.includes(g));
  const dropped=(cart?.extras||[]).filter(g=>!library.get(g).includes(model));
  show('config','Konsol tanlash',`
  ${segments('model',models,model)}
@@ -160,6 +167,8 @@ function configure(){
  ${segments('kit',o.kits.map((k,i)=>i+1),kit,n=>'#'+n+(model==='PS4'?'<small>'+money(o.kits[n-1].price)+'</small>':''))}
  <h3>To‘plamdagi o‘yinlardan</h3>`:'<h3>Asosiy o‘yinlar</h3>'}
  ${gameList(chosen)}
+ ${requestedGame?`<p class="sub">${esc(gameLabel(requestedGame))} — ${chosen.games.includes(requestedGame)?'to‘plamda bor':'so‘rov asosida. Mavjudligini telefon orqali tasdiqlaymiz.'}</p>`:''}
+ ${priceNotice(model)}
  <p class="delivery">${icon('check')} Yetkazish · ${delivery(model)}</p>
  <p class="sub">Garovga pasport yoki haydovchilik guvohnomasining asli olinadi.</p>
  ${dropped.length?`<p class="warn">Bu modelga mos kelmagani uchun savatdan olinadi — ${esc(dropped.join(', '))}.</p>`:''}
@@ -170,9 +179,9 @@ function cartSummary(c,editable=false){
  const {model,kit,extras}=c,chosen=kitOf(c);
  return `<div class="summary row"><img alt="" src="assets/${model.toLowerCase()}.svg"><div><strong>PlayStation ${model[2]}</strong><small>20 soat · 4 ta geympad${model!=='PS3'?' · #'+kit:''}</small></div>${editable?btn('edit','Tahrirlash','text'):''}</div>
  ${model!=='PS3'?`<details><summary>To‘plamdagi o‘yinlardan</summary>${gameList(chosen)}</details>`:''}
- ${extras.length?`<h3>So‘ralgan o‘yinlar</h3>${extras.map(g=>row(esc(g),editable?btn('add',icon('close'),'remove',`data-id="${names.indexOf(g)}" aria-label="${esc(g)}ni olib tashlash"`):'')).join('')}`:''}
+ ${extras.length?`<h3>So‘ralgan o‘yinlar</h3>${extras.map(g=>row(esc(gameLabel(g)),editable?btn('add',icon('close'),'remove',`data-id="${names.indexOf(g)}" aria-label="${esc(gameLabel(g))}ni olib tashlash"`):'')).join('')}`:''}
  ${editable?btn('browse',icon('plus')+' Katalogdan qo‘shish','text addmore')+`<label class="request">Yana qanday o‘yin kerak?<textarea id="gameRequest" rows="2" maxlength="250" placeholder="O‘yin nomini yozing (ixtiyoriy)">${esc(c.request)}</textarea></label>`:c.request?`<p class="requested">${esc(c.request)}</p>`:''}
- <div class="bill">${row('Yetkazish','<b>'+delivery(model)+'</b>')}
+ <div class="bill">${priceNotice(model)}${row('Yetkazish','<b>'+delivery(model)+'</b>')}
  <p class="sub">Garovga pasport yoki haydovchilik guvohnomasining asli olinadi. Qo‘shimcha o‘yinlarni yozish shartlarini telefon orqali kelishamiz.</p></div>`;
 }
 let inputSave;
@@ -197,7 +206,7 @@ function phoneOrder(){
  show('phone','Telefon orqali ijara',summary+'<p class="sub">Buyurtma uchun qo‘ng‘iroq qiling. Yetkazish manzili va vaqtini birga kelishamiz.</p>'+callButton()+(cart?btn('copy','Buyurtma matnini nusxalash','text switch'):''));
 }
 async function copyOrder(){
- const text=['PlayStation Prokat',cart.model+(cart.model==='PS3'?'':' · #'+cart.kit)+' · 20 soat · 4 ta geympad',money(quote(cart)),'Yetkazish — '+delivery(cart.model),cart.extras.join(', '),cart.request].filter(Boolean).join('\n');
+ const text=['PlayStation Prokat',cart.model+(cart.model==='PS3'?'':' · #'+cart.kit)+' · 20 soat · 4 ta geympad',money(quote(cart)),cart.model==='PS5'?weekendNote:'','Yetkazish — '+delivery(cart.model),cart.extras.map(gameLabel).join(', '),cart.request].filter(Boolean).join('\n');
  try{await navigator.clipboard.writeText(text);tell('Buyurtma nusxalandi.')}
  catch{show('copy','Buyurtma matni','<textarea rows="6" readonly>'+esc(text)+'</textarea>'+callButton());inner.querySelector('textarea').select()}
 }
@@ -288,9 +297,16 @@ document.addEventListener('click',async e=>{
     try{await pending;await api('logout',{});accountState({user:null});guest();paint();close();tell('Profildan chiqdingiz.')}
     catch(err){tell(err.message)}finally{busy=false}
     return;
+  case 'select-for':
+    requestedGame=names[Number(id)];
+    if(!library.get(requestedGame)?.includes(model))return tell(mismatch);
+    draft=emptyCart(model);return configure();
   case 'select':case 'edit':
+    requestedGame=null;
     draft=act==='edit'||model===cart?.model?structuredClone(cart):emptyCart(model);return configure();
-  case 'model':if(id!==draft.model)draft=emptyCart(id);return configure();
+  case 'model':
+    if(requestedGame&&!library.get(requestedGame).includes(id))return tell(mismatch);
+    if(id!==draft.model)draft=emptyCart(id);return configure();
   case 'kit':draft.kit=Number(id);return configure();
   case 'copy':return copyOrder();
   case 'save-browse':case 'save-cart':

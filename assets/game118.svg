@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 324">
+ <defs><linearGradient id="g" x1="0" y1="1" x2="1" y2=".36"><stop stop-color="#050951"/><stop offset="1" stop-color="#2441ff"/></linearGradient></defs>
+ <path fill="url(#g)" d="M0 0h576v324H0z"/>
+ <path d="M192 0H0v324h342L420 0H384l-63 285z" fill="#050951" opacity=".54"/>
+ <g fill="none" stroke="#57e4ff" stroke-width="3" opacity=".44"><path d="M395 -25v366m0-241a66 66 0 1 0 .1 132A66 66 0 0 0 395 100M581 59h-78v210h78M570 121h-35v86h35"/></g>
+<g transform="translate(456 164) rotate(12)" stroke="#171623" stroke-width="4" stroke-linejoin="round">
+ <circle r="88" fill="#f4f9ec"/><g fill="#171623"><path d="M-33-12 0-35 33-12 21 26H-21ZM-23-84 0-88 23-84 16-70H-16ZM-83-30-63-29-56-4-73 12-87 6ZM83-30 63-29 56-4 73 12 87 6ZM-66 59-61 44-31 46-28 73-36 80ZM66 59 61 44 31 46 28 73 36 80Z"/></g>
+ <path d="M0-35V-70M33-12 60-16M-33-12-60-16M21 26 36 50M-21 26-36 50M16-70 63-29M-16-70-63-29M73 12 61 44M-73 12-61 44M-28 73H28" fill="none"/></g>
+ <g fill="#fff" font-family="Arial, sans-serif" font-weight="900" transform="skewX(-10)">
+  <text x="71" y="103" letter-spacing="4" font-size="19">FUTBOL</text>
+  <text x="73" y="201" font-size="85" letter-spacing="-4">PES 27</text>
+  <path d="M75 220H298l-10 8H75z" fill="#ffcb0d"/>
+ </g>
+</svg>

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {existsSync} from 'node:fs';
-import {offers,models,library,quote,mismatch,delivery} from '../js/catalog.js';
-import {covers} from '../js/covers.js';
+import {onRequest,offers,models,library,quote,mismatch,delivery} from '../js/catalog.js';
+import {covers,coverSrc} from '../js/covers.js';
 
 // Exercise the same handler in process. No network or production database is required.
 const url='https://test.example.invalid';
@@ -41,7 +41,7 @@ const cart={model:'PS5',kit:1,hours:20,pads:4,extras:[],request:''};
 test('All 15 rental options have the correct 20-hour bundled price',()=>{
  assert.deepEqual(models.map(m=>offers[m].kits.length),[1,9,5]);
  for(const model of models)for(let kit=1;kit<=offers[model].kits.length;kit++){
-   const expected=model==='PS3'?100000:model==='PS5'?250000:[7,9].includes(kit)?120000:140000;
+   const expected=model==='PS3'?100000:model==='PS5'?400000:150000;
    assert.equal(quote({...cart,model,kit}),expected);
  }
  assert.equal(delivery('PS5'),'Shahar ichida bepul');
@@ -53,7 +53,7 @@ test('Every PS5 includes GTA 6, PS3 titles by request, all local covers exist',(
  assert.deepEqual(library.get('GTA 6'),['PS5']);
  assert.deepEqual(library.get('GTA 5'),models);
  assert.equal(covers.size,library.size);
- for(const name of library.keys())assert.ok(existsSync('assets/game'+covers.get(name)+'.webp'),name);
+ for(const name of library.keys())assert.ok(existsSync(coverSrc(name)),name);
 });
 test('Reject invalid rentals, duplicates, oversized requests and incompatible titles',()=>{
  assert.throws(()=>quote(null));
@@ -63,7 +63,7 @@ test('Reject invalid rentals, duplicates, oversized requests and incompatible ti
  assert.throws(()=>quote({...cart,model:'PS4',extras:['GTA 6']}),{message:mismatch});
  assert.throws(()=>quote({...cart,extras:['Blur']}),{message:mismatch});
  assert.equal(quote({...cart,model:'PS3',extras:['Blur']}),100000);
- assert.equal(quote({...cart,extras:['UFC 5']}),250000);
+ assert.equal(quote({...cart,extras:['UFC 5']}),400000);
 });
 test('Registration, persistent cart, login by phone and email, orders and user separation',async()=>{
  const request=client(),other=client();
@@ -90,7 +90,7 @@ test('Registration, persistent cart, login by phone and email, orders and user s
  await request('order',{...order,address:''},400);
  const placed=await request('order',order);
  assert.equal(placed.cart,null);
- assert.equal(placed.orders[0].total,120000);
+ assert.equal(placed.orders[0].total,150000);
  assert.deepEqual(placed.orders[0].details,c);
  assert.equal((await request('order',order)).orders.length,1);
  await request('logout',{});
@@ -103,7 +103,7 @@ test('Registration, persistent cart, login by phone and email, orders and user s
  assert.deepEqual(b.orders,[]);
  await other('order',order,401);
  const second=await other('order',{...order,uid:b.user.id,cart});
- assert.equal(second.orders[0].total,250000);
+ assert.equal(second.orders[0].total,400000);
  assert.equal((await request('me')).orders.length,1);
 });
 test('Static assets, SEO and private data boundary',async()=>{
@@ -111,7 +111,10 @@ test('Static assets, SEO and private data boundary',async()=>{
  assert.ok(html.includes(`rel="canonical" href="${url}/"`));
  const schema=JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
  assert.equal(schema.telephone,'+998998907303');
- assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(o=>o.price),[100000,120000,140000,250000]);
+ assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(o=>o.price),[100000,150000,400000]);
+ assert.ok(html.includes('150 000 <'));
+ assert.ok(html.includes('400 000 <'));
+ assert.ok(html.includes('Shanba va yakshanba kunlari PS5 narxi o‘zgarishi mumkin.'));
  assert.equal(schema.name,'PlayStation Prokat');
  assert.ok((await (await sendRequest(url+'/sitemap.xml')).text()).includes(url+'/'));
  assert.ok((await (await sendRequest(url+'/robots.txt')).text()).includes(url+'/sitemap.xml'));
@@ -130,4 +133,17 @@ test('Vercel without a persistent database provides a phone-only checkout',async
    assert.match((await request('order',{cart},503)).error,/998 99 890 73 03/);
    assert.equal((await sendRequest(url)).status,200);
  }finally{delete process.env.VERCEL}
+});
+
+test('Extra titles are available by request outside the existing packs',()=>{
+ for(const game of ['eFootball PES 2021','UFC 3','UFC 4','EA Sports FC 27','PES 27']){
+  assert.ok(library.get(game).includes('PS4'));
+  assert.ok(library.get(game).includes('PS5'));
+  for(const model of ['PS4','PS5'])for(const [i,pack] of offers[model].kits.entries()){
+   const included=pack.games.includes(game);
+   if(['UFC 3','PES 27'].includes(game))assert.ok(onRequest(model,game));
+   assert.equal(quote({...cart,model,kit:i+1,extras:included?[]:[game]}),model==='PS4'?150000:400000);
+  }
+ }
+ assert.throws(()=>quote({...cart,model:'PS3',extras:['PES 27']}),{message:mismatch});
 });

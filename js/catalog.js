@@ -2,8 +2,8 @@ import {covers} from './covers.js';
 
 const title=new Map([...covers].map(([name,id])=>[id,name]));
 const kit=(price,...ids)=>({price,games:ids.map(id=>title.get(id))});
-const ps4=(...ids)=>kit(140000,...ids);
-const ps5=(...ids)=>kit(250000,0,...ids);
+const ps4=(...ids)=>kit(150000,...ids);
+const ps5=(...ids)=>kit(400000,0,...ids);
 export const offers={
   PS3:{kits:[kit(100000)]},
   PS4:{kits:[
@@ -13,9 +13,9 @@ export const offers={
     ps4(113,1,27,29,104,17,111,4,30,77),
     ps4(116,115,112,111,37,44,34,29,17,4,30,67),
     ps4(1,30,35,17,29,111,44),
-    kit(120000,27,115,1,37,29,30,17,4),
+    ps4(27,115,1,37,29,30,17,4),
     ps4(113,27,112,1,30,37,44,41,29,17,4,77),
-    kit(120000,27,1,115,35,29,17,4)
+    ps4(27,1,115,35,29,17,4)
   ]},
   PS5:{kits:[
     ps5(63,37,1,100,35,30,17,6,15,2),
@@ -36,6 +36,10 @@ function add(id,model){
 // PS3 is a list of requests only. No individual titles are guaranteed.
 for(const id of [8,10,12,14,15,17,18])add(id,'PS3');
 for(const m of models)for(const pack of offers[m].kits)for(const g of pack.games)add(covers.get(g),m);
+// Requests without a guaranteed pack are confirmed by phone.
+const requestIds=[30,117,35,100,118];
+for(const id of requestIds)for(const model of ['PS4','PS5'])add(id,model);
+export const onRequest=(model,name)=>library.get(name)?.includes(model)&&!offers[model].kits.some(k=>k.games.includes(name));
 export const mismatch='Afsuski, sizning PlayStation modelingiz ushbu o‘yin uchun moslashtirilmagan.';
 export const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';
 export const delivery=m=>m==='PS5'?'Shahar ichida bepul':'Manzilga qarab';
