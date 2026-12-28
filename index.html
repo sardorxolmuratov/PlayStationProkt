@@ -35,6 +35,8 @@
   <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   <symbol id="rotate" viewBox="0 0 32 24"><path d="M14 7C7 7 2 9.3 2 12.5S8 18 16 18s14-2.4 14-5.5c0-2-2.8-4-7-4.8M10 3l4 4-4 4"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.4 2.1a16 16 0 0 0 6.3 6.3L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M21 4 3 11.5l6.8 2.4L18 7.5l-6.4 7.7.2 5.3 3.7-3.4 4.2 3L21 4Z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
 </svg>
 <a class="skip" href="#konsollar">Konsollarga o‘tish</a>
 <header id="header">
@@ -105,7 +107,7 @@
  <div class="info"><svg><use href="#check"/></svg> Garov uchun pasport yoki haydovchilik guvohnomasining asli talab qilinadi.</div>
 </section>
 <section id="oyinlar" class="section dark">
- <div class="section-head"><div><p class="kicker">O‘yinlar katalogi</p><h2>O‘yin tanlang</h2></div><p>PS4 va PS5 uchun PES 2021, UFC 3, UFC 4, FIFA 27 va PES 27 ni so‘rashingiz mumkin. Boshqa o‘yin nomini savatda yozib qoldiring.</p></div>
+ <div class="section-head"><div><p class="kicker">O‘yinlar katalogi</p><h2>O‘yin tanlang</h2></div><p>Bizda barcha o‘yinlar mavjud — kerakli o‘yinni tanlang yoki nomini savatda yozib qoldiring, siz uchun yozib beriladi.</p></div>
  <div id="selection" hidden></div>
  <div class="filterbar"><div class="filters" id="filters"></div><label class="search"><svg><use href="#search"/></svg><input type="search" id="searchGames" aria-label="O‘yinni qidirish" placeholder="O‘yinni qidirish"></label></div>
  <p id="catalogNote" hidden>PS3 uchun mashhur o‘yinlardan namunalar. Mavjudligini buyurtma vaqtida aniqlashtiring.</p>
@@ -123,8 +125,13 @@
 </section>
 </main>
 <footer id="aloqa">
- <div class="contact"><div><p class="kicker">PlayStation Prokat</p><h2>Bog‘lanish</h2></div><div>
- <a href="tel:+998998907303"><svg><use href="#phone"/></svg>+998 99 890 73 03</a></div></div>
+ <div class="contact"><div><p class="kicker">PlayStation Prokat</p><h2>Bog‘lanish</h2></div><div class="contact-links">
+ <a href="tel:+998998907303"><svg><use href="#phone"/></svg>+998 99 890 73 03</a>
+ <div class="tg-links">
+  <a class="pill black" href="https://t.me/playstationorder_bot" target="_blank" rel="noopener"><svg><use href="#send"/></svg>Telegram bot</a>
+  <a class="pill outline" href="https://t.me/+998998907303" target="_blank" rel="noopener">Qo‘llab-quvvatlash (Lichka)</a>
+ </div>
+ </div></div>
  <div class="end"><a href="#bosh"><img src="assets/logo.svg" width="78" height="76" alt="PlayStation Prokat"></a><small>© 2026 PlayStation Prokat</small><a href="credits.html">3D model va manbalar</a><a href="#bosh" class="round" aria-label="Yuqoriga"><svg><use href="#down"/></svg></a></div>
 </footer>
 <dialog id="panel" aria-labelledby="panelTitle"><div id="inner"></div></dialog>
