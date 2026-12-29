@@ -142,9 +142,43 @@ dd{font-weight:800;text-align:right}
 .stepgrid h3{font-weight:800;font-size:clamp(19px,1.8vw,33px);letter-spacing:-.045em;margin-bottom:10px}
 .stepgrid p{margin:auto;max-width:390px;color:#54514a}
 footer{background:var(--gold);padding-bottom:36px}
-.contact a{display:flex;align-items:center;gap:15px;font-size:clamp(24px,2.7vw,52px);font-weight:800;letter-spacing:-.035em}
-.contact a:hover{text-decoration:underline;text-underline-offset:5px}
-.contact svg{width:1em;height:1em}
+.contact{align-items:end;gap:clamp(28px,4vw,64px)}
+.contact-intro{max-width:420px}
+.contact-sub{margin-top:16px;color:#f4e8eb;font-size:clamp(15px,1.15vw,18px);line-height:1.55;font-weight:500}
+.contact-card{flex:1.2;max-width:720px;background:linear-gradient(155deg,#ffffff12,#ffffff06);border:1px solid #ffffff26;border-radius:26px;padding:clamp(20px,2.4vw,34px);backdrop-filter:blur(12px);box-shadow:0 24px 60px #0900034d;display:grid;gap:20px}
+.contact-label{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#ead7dc}
+.contact-phone{display:inline-flex;align-items:center;gap:14px;font-size:clamp(24px,2.45vw,42px);font-weight:800;letter-spacing:-.03em;color:var(--gold);width:fit-content;white-space:nowrap}
+.contact-phone:hover{color:#ffe05c;text-decoration:underline;text-underline-offset:6px}
+.phone-badge{width:clamp(44px,3.6vw,56px);height:clamp(44px,3.6vw,56px);border-radius:50%;background:#ffce131f;border:1.4px solid #ffce1366;display:grid;place-items:center;flex:none;transition:transform .25s,background .25s}
+.phone-badge svg{width:50%;height:50%}
+.contact-phone:hover .phone-badge{background:var(--gold);color:var(--ink);transform:rotate(-8deg) scale(1.05)}
+.tg-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:18px;border-top:1px solid #ffffff1c}
+.tg-btn{display:flex;align-items:center;gap:11px;padding:14px 16px;border-radius:18px;text-align:left;min-width:0;transition:transform .22s,background .22s,border-color .22s,box-shadow .22s}
+.tg-btn:hover{transform:translateY(-2px)}
+.tg-btn>span:not(.tg-ico){min-width:0;display:grid;gap:2px}
+.tg-btn b{font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap}
+.tg-btn small{font-size:12.5px;font-weight:600;line-height:1.25}
+.tg-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.tg-ico svg{width:20px;height:20px}
+.tg-arr{width:18px;height:18px;margin-left:auto;opacity:.75;transition:transform .22s,opacity .22s}
+.tg-btn:hover .tg-arr{transform:translate(2px,-2px);opacity:1}
+.tg-btn.primary{background:var(--gold);color:var(--ink);box-shadow:0 8px 24px #ffce1329}
+.tg-btn.primary:hover{background:#ffd942;box-shadow:0 12px 28px #ffce1344}
+.tg-btn.primary .tg-ico{background:#160f1417}
+.tg-btn.primary small{color:#413104}
+.tg-btn.support{background:#ffffff12;color:var(--paper);border:1.4px solid #ffffff33}
+.tg-btn.support:hover{background:#ffffff1e;border-color:var(--gold)}
+.tg-btn.support .tg-ico{background:#ffffff1a;color:var(--gold)}
+.tg-btn.support small{color:#eadbe0}
+.addr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.loc-btn{font-size:13px;font-weight:800;color:#075fa8;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#075fa814}
+.loc-btn:hover{background:#075fa824}
+.loc-btn svg{width:15px;height:15px}
+.tg-box{display:grid;gap:12px;margin-top:16px}
+.tg-box .pill{width:100%;justify-content:center}
+.tg-box .pill svg,.buttons .pill svg{width:18px;height:18px}
+@media(max-width:960px){.contact{flex-direction:column;align-items:stretch}.contact-card{max-width:none}}
+@media(max-width:580px){.tg-links{grid-template-columns:1fr}.contact-phone{font-size:clamp(22px,6.5vw,32px)}}
 .end{margin-top:72px;border-top:1px solid #1116;padding-top:30px;font-size:14px}
 .end small{margin-right:auto;font-size:inherit}
 .end>a:nth-last-child(2):hover{text-decoration:underline}
@@ -198,8 +232,8 @@ dialog .row strong{flex:none;font-weight:800}
 .counter b{min-width:16px;text-align:center}
 .total{position:sticky;bottom:-1px;background:var(--paper);border-top:1px solid var(--line);margin:22px calc(-1 * var(--in)) calc(-1 * var(--in));padding:10px var(--in) 24px;z-index:1}
 .total .row{font-weight:800;font-size:20px;letter-spacing:-.035em}
-.buttons{margin-top:20px;justify-content:space-between}
-.buttons .pill{padding:0 18px;min-height:50px;font-size:15px;flex:1}
+.buttons{margin-top:20px;justify-content:space-between;flex-wrap:wrap}
+.buttons .pill{padding:0 18px;min-height:50px;font-size:15px;flex:1;white-space:nowrap}
 .outline{border:1.4px solid var(--ink)}
 .buttons .text{padding:9px 6px;margin-right:12px}
 .text{font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:4px}
@@ -223,6 +257,7 @@ summary{cursor:pointer;font-size:15px;font-weight:800}
 .history small{display:inline;margin-left:10px}
 .history details,.history .bill{font-size:14px}
 .history p,.bill{font-size:15px;margin:12px 0}
+.bill{padding-bottom:8px}
 .identity{padding:20px;border-radius:18px;background:var(--gold)}
 form{display:grid;gap:16px;margin-top:10px}
 form label{display:grid;gap:6px;font-size:14px;font-weight:800}
@@ -455,7 +490,6 @@ footer{background:radial-gradient(ellipse at 0 -25%,#88620099,transparent 60%),l
 footer .end{border-color:#fff4}
 .end .round{border-color:white}
 .end .round:hover{background:white;color:var(--ink)}
-.contact a{color:var(--gold)}
 .contact .kicker:before{background:var(--teal)}
 dialog{--in:30px}
 dialog::backdrop{background:#130509a8}

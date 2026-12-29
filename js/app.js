@@ -1,6 +1,8 @@
 import {onRequest, models, offers, library, money, quote, mismatch, delivery} from './catalog.js';
 
 import {covers, coverSrc, gameLabel} from './covers.js';
+import {encodeCartParam, parseSiteParams} from './deeplink.js';
+const botUser='playstationorder_bot', supportTg='https://t.me/+998998907303';
 const $=q=>document.querySelector(q);
 const icon=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -78,11 +80,26 @@ function save(){
  });
 }
 guest();
+const siteInit=parseSiteParams(location.search);
+if(siteInit){
+ cart=siteInit.cart;
+ try{localStorage.setItem(guestKey,JSON.stringify({cart,favorites}))}catch{}
+ if(history.replaceState)history.replaceState(null,'',location.pathname+location.hash);
+}
 let phoneOnly=false;
 const start=api('me').then(s=>{
  phoneOnly=!!s.phoneOnly;
- if(s.user)accountState(s);
-}).catch(()=>{phoneOnly=true}).finally(paint);
+ if(s.user){
+  accountState(s);
+  if(siteInit){cart=siteInit.cart;save()}
+ }
+}).catch(()=>{phoneOnly=true}).finally(()=>{
+ paint();
+ if(siteInit){
+  if(siteInit.open==='cart')cartWindow();
+  else{draft=structuredClone(cart);configure()}
+ }
+});
 function badge(id,n){$(id).textContent=n;$(id).hidden=!n}
 function paint(){
  $('#username').textContent=user?user.name:phoneOnly?'Bog‘lanish':'Kirish';
@@ -197,13 +214,32 @@ panel.addEventListener('change',e=>{
 function callButton(){
  return '<a class="pill hotline" href="tel:+998998907303">'+icon('phone')+' +998 99 890 73 03</a>';
 }
+async function openTelegramOrder(targetCart=cart){
+ let param=targetCart?encodeCartParam(targetCart):'';
+ if(targetCart&&!phoneOnly){
+  try{
+   const res=await api('tg-draft',{cart:targetCart});
+   if(res?.param)param=res.param;
+  }catch{}
+ }
+ const tgUrl=`https://t.me/${botUser}`+(param?'?start='+encodeURIComponent(param):'');
+ window.open(tgUrl,'_blank','noopener');
+ const summary=targetCart?cartSummary(targetCart)+moneyRow('Ijara narxi',quote(targetCart)):'<p class="sub">Telegram botda konsol va to‘plamni tanlab, buyurtma raqamini olishingiz mumkin.</p>';
+ show('telegram','Telegram botda buyurtma',`${summary}
+ <div class="tg-box">
+  <a class="pill red" href="${tgUrl}" target="_blank" rel="noopener">${icon('send')} @${botUser} ga o‘tish</a>
+  <a class="pill outline" href="${supportTg}" target="_blank" rel="noopener">${icon('phone')} Qo‘llab-quvvatlash (Telegram lichka)</a>
+ </div>
+ <p class="sub">Botga o‘tganingizda ma’lumotingiz va tanlangan to‘plamingiz chiqadi, telefon raqam va lokatsiyani bitta bosishda yuborib buyurtma raqami olasiz.</p>
+ ${btn('cart','Savatga qaytish','text switch')}`);
+}
 function cartWindow(){
- show('cart','Savat',cart?`${cartSummary(cart,true)}<div class="total">${moneyRow('Ijara narxi',quote(cart))}<div class="buttons">${btn('clear','Olib tashlash','text')}${btn('checkout',phoneOnly?'Buyurtma berish':'Davom etish '+icon('arrow'),'pill red')}</div>${phoneOnly?'':callButton()}</div>`:
- '<p>Savat hozircha bo‘sh. Avval konsolni tanlang.</p><div class="buttons">'+btn('consoles','Konsol tanlash '+icon('arrow'))+'</div>');
+ show('cart','Savat',cart?`${cartSummary(cart,true)}<div class="total">${moneyRow('Ijara narxi',quote(cart))}<div class="buttons">${btn('clear','Olib tashlash','text')}${btn('tg-order',icon('send')+' Telegramda','pill black')}${btn('checkout',phoneOnly?'Buyurtma berish':'Davom etish '+icon('arrow'),'pill red')}</div>${phoneOnly?'':callButton()}</div>`:
+ '<p>Savat hozircha bo‘sh. Avval konsolni tanlang.</p><div class="buttons">'+btn('consoles','Konsol tanlash '+icon('arrow'))+btn('tg-order',icon('send')+' Telegram bot','pill black')+'</div>');
 }
 function phoneOrder(){
  const summary=cart?cartSummary(cart)+moneyRow('Ijara narxi',quote(cart)):'';
- show('phone','Telefon orqali ijara',summary+'<p class="sub">Buyurtma uchun qo‘ng‘iroq qiling. Yetkazish manzili va vaqtini birga kelishamiz.</p>'+callButton()+(cart?btn('copy','Buyurtma matnini nusxalash','text switch'):''));
+ show('phone','Buyurtma va aloqa',summary+'<p class="sub">Telegram bot orqali to‘plamni tasdiqlab buyurtma raqamini oling yoki qo‘ng‘iroq qiling.</p><div class="tg-box">'+btn('tg-order',icon('send')+' Telegram botda buyurtma','pill red')+'<a class="pill outline" href="'+supportTg+'" target="_blank" rel="noopener">💬 Telegram qo‘llab-quvvatlash</a></div>'+callButton()+(cart?btn('copy','Buyurtma matnini nusxalash','text switch'):''));
 }
 async function copyOrder(){
  const text=['PlayStation Prokat',cart.model+(cart.model==='PS3'?'':' · #'+cart.kit)+' · 20 soat · 4 ta geympad',money(quote(cart)),cart.model==='PS5'?weekendNote:'','Yetkazish — '+delivery(cart.model),cart.extras.map(gameLabel).join(', '),cart.request].filter(Boolean).join('\n');
@@ -239,10 +275,31 @@ function checkout(){
  show('checkout','Buyurtma',`${cartSummary(cart)}${moneyRow('Ijara narxi',quote(cart))}
  <form id="order" data-request="${crypto.randomUUID?.()||crypto.getRandomValues(new Uint32Array(4)).join('-')}">
  <label>Ijara boshlanadigan sana<input name="date" type="date" min="${today}" value="${today}" required></label>
- <label>Yetkazish manzili<input required name="address" minlength="4" maxlength="250" autocomplete="street-address" placeholder="Tuman, ko‘cha, uy"></label>
+ <label><span class="addr-head">Yetkazish manzili <button type="button" class="loc-btn" data-act="locate">${icon('pin')} Joylashuvni aniqlash</button></span><input required name="address" minlength="4" maxlength="250" autocomplete="street-address" placeholder="Tuman, ko‘cha, uy"></label>
  <label>Izoh (ixtiyoriy)<textarea rows="2" maxlength="500" name="note" placeholder="Masalan, qulay vaqt"></textarea></label>
  <p class="sub">Bog‘lanish uchun raqam — ${esc(user.phone)}</p>
- <button class="pill red">Buyurtma berish ${icon('arrow')}</button></form>${btn('cart','Savatga qaytish','text switch')}`);
+ <button class="pill red">Buyurtma berish ${icon('arrow')}</button></form>${btn('tg-order',icon('send')+' Telegram bot orqali buyurtma','text switch')}${btn('cart','Savatga qaytish','text switch')}`);
+}
+function detectLocation(button){
+ if(!navigator.geolocation)return tell('Brauzeringiz joylashuvni aniqlashni qo‘llamaydi.');
+ const input=inner.querySelector('[name="address"]');
+ if(!input)return;
+ button.disabled=true;
+ tell('Joylashuv aniqlanmoqda...');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const {latitude:lat,longitude:lon}=pos.coords;
+  try{
+   const data=await api(`geocode?lat=${lat}&lon=${lon}`);
+   input.value=data.address||`${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+   tell('Joylashuv aniqlandi.');
+  }catch{
+   input.value=`${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+   tell('Koordinata kiritildi.');
+  }finally{button.disabled=false}
+ },()=>{
+  button.disabled=false;
+  tell('Joylashuvga ruxsat berilmadi. Manzilni qo‘lda yozing.');
+ },{enableHighAccuracy:true,timeout:10000});
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();
@@ -311,6 +368,8 @@ document.addEventListener('click',async e=>{
   case 'copy':return copyOrder();
   case 'save-browse':case 'save-cart':
    cart=structuredClone(draft);save();return act==='save-browse'?browse():cartWindow();
+  case 'tg-order':return openTelegramOrder();
+  case 'locate':return detectLocation(button);
   case 'checkout':return checkout();
   case 'clear':cart=null;save();return cartWindow();
   case 'consoles':close();return $('#konsollar').scrollIntoView();
@@ -334,7 +393,7 @@ $('.ribbon>div').innerHTML=['20 soat','PlayStation Prokat','4 ta geympad','Har b
 const reveal=new IntersectionObserver(entries=>{
  for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}
 },{threshold:.04});
-document.querySelectorAll('.section-head,.console,.stepgrid article,.contact,.steps h2').forEach(el=>{
+document.querySelectorAll('.section-head,.console,.stepgrid article,.steps h2').forEach(el=>{
  el.classList.add('reveal');
  if(el.tagName==='ARTICLE')el.style.setProperty('--delay',Array.from(el.parentNode.children).indexOf(el)*.08+'s');
  reveal.observe(el);
