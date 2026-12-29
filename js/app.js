@@ -1,4 +1,4 @@
-import {onRequest, models, offers, library, money, quote, mismatch, delivery} from './catalog.js';
+import {rentalPrice,rentalToday,tariffNote,onRequest, models, offers, library, money, quote, mismatch, delivery} from './catalog.js';
 
 import {covers, coverSrc, gameLabel} from './covers.js';
 import {encodeCartParam, parseSiteParams} from './deeplink.js';
@@ -8,8 +8,17 @@ const icon=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const btn=(act,title,cls='pill black',data='')=>`<button type="button" class="${cls}" data-act="${act}" ${data}>${title}</button>`;
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
-const weekendNote="Shanba va yakshanba kunlari PS5 narxi o‘zgarishi mumkin.";
-const priceNotice=model=>model==='PS5'?'<p class="warn">'+weekendNote+' Narxni telefon orqali aniqlashtiring.</p>':'';
+const priceNotice=model=>'<p class="warn">'+tariffNote(model)+'</p>';
+for(const model of models){
+ const card=$('.console[data-model="'+model+'"]');
+ const price=rentalPrice(model),weekday=offers[model].kits[0].price;
+ if(price!==weekday){
+  card.querySelector('.price').firstChild.textContent=money(price).split(' so')[0]+' ';
+  card.querySelector('.price span').textContent='so‘m · Sha–Yak';
+  card.querySelector('[data-period]').textContent='Dushanba–juma';
+  card.querySelector('[data-other-rate]').textContent=money(weekday);
+ }
+}
 const moneyRow=(name,n)=>row(name,`<strong>${money(n)}</strong>`);
 const panel=$('#panel'), inner=$('#inner'), toast=$('#toast');
 const header=$('#header');
@@ -181,7 +190,7 @@ function configure(){
  ${segments('model',models,model)}
  <div class="packline"><img src="assets/${model.toLowerCase()}.svg" alt=""><div><b>PlayStation ${model[2]}</b><small>20 soat · 4 ta ${model==='PS4'?'original ':''}geympad</small></div></div>
  ${o.kits.length>1?`<h3>To‘plamni tanlang</h3>
- ${segments('kit',o.kits.map((k,i)=>i+1),kit,n=>'#'+n+(model==='PS4'?'<small>'+money(o.kits[n-1].price)+'</small>':''))}
+ ${segments('kit',o.kits.map((k,i)=>i+1),kit,n=>'#'+n+(model==='PS4'?'<small>'+money(rentalPrice(model))+'</small>':''))}
  <h3>To‘plamdagi o‘yinlardan</h3>`:'<h3>Asosiy o‘yinlar</h3>'}
  ${gameList(chosen)}
  ${requestedGame?`<p class="sub">${esc(gameLabel(requestedGame))} — ${chosen.games.includes(requestedGame)?'to‘plamda bor':'so‘rov asosida. Mavjudligini telefon orqali tasdiqlaymiz.'}</p>`:''}
@@ -242,7 +251,7 @@ function phoneOrder(){
  show('phone','Buyurtma va aloqa',summary+'<p class="sub">Telegram bot orqali to‘plamni tasdiqlab buyurtma raqamini oling yoki qo‘ng‘iroq qiling.</p><div class="tg-box">'+btn('tg-order',icon('send')+' Telegram botda buyurtma','pill red')+'<a class="pill outline" href="'+supportTg+'" target="_blank" rel="noopener">💬 Telegram qo‘llab-quvvatlash</a></div>'+callButton()+(cart?btn('copy','Buyurtma matnini nusxalash','text switch'):''));
 }
 async function copyOrder(){
- const text=['PlayStation Prokat',cart.model+(cart.model==='PS3'?'':' · #'+cart.kit)+' · 20 soat · 4 ta geympad',money(quote(cart)),cart.model==='PS5'?weekendNote:'','Yetkazish — '+delivery(cart.model),cart.extras.map(gameLabel).join(', '),cart.request].filter(Boolean).join('\n');
+ const text=['PlayStation Prokat',cart.model+(cart.model==='PS3'?'':' · #'+cart.kit)+' · 20 soat · 4 ta geympad',money(quote(cart)),tariffNote(cart.model),'Yetkazish — '+delivery(cart.model),cart.extras.map(gameLabel).join(', '),cart.request].filter(Boolean).join('\n');
  try{await navigator.clipboard.writeText(text);tell('Buyurtma nusxalandi.')}
  catch{show('copy','Buyurtma matni','<textarea rows="6" readonly>'+esc(text)+'</textarea>'+callButton());inner.querySelector('textarea').select()}
 }
@@ -271,14 +280,18 @@ function auth(register){
 function checkout(){
  if(!cart)return cartWindow();
  if(!user){afterLogin=true;auth(false);return}
- const today=new Date(Date.now()+5*3600000).toISOString().slice(0,10);
- show('checkout','Buyurtma',`${cartSummary(cart)}${moneyRow('Ijara narxi',quote(cart))}
+ const today=rentalToday();
+ show('checkout','Buyurtma',`${cartSummary(cart)}<div id="datedPrice" aria-live="polite">${moneyRow('Ijara narxi',quote(cart,today))}</div>
  <form id="order" data-request="${crypto.randomUUID?.()||crypto.getRandomValues(new Uint32Array(4)).join('-')}">
  <label>Ijara boshlanadigan sana<input name="date" type="date" min="${today}" value="${today}" required></label>
  <label><span class="addr-head">Yetkazish manzili <button type="button" class="loc-btn" data-act="locate">${icon('pin')} Joylashuvni aniqlash</button></span><input required name="address" minlength="4" maxlength="250" autocomplete="street-address" placeholder="Tuman, ko‘cha, uy"></label>
  <label>Izoh (ixtiyoriy)<textarea rows="2" maxlength="500" name="note" placeholder="Masalan, qulay vaqt"></textarea></label>
  <p class="sub">Bog‘lanish uchun raqam — ${esc(user.phone)}</p>
  <button class="pill red">Buyurtma berish ${icon('arrow')}</button></form>${btn('tg-order',icon('send')+' Telegram bot orqali buyurtma','text switch')}${btn('cart','Savatga qaytish','text switch')}`);
+ const dateInput=inner.querySelector('#order [name="date"]');
+ dateInput.addEventListener('input',()=>{
+  inner.querySelector('#datedPrice').innerHTML=dateInput.validity.valid?moneyRow('Ijara narxi',quote(cart,dateInput.value)):'';
+ });
 }
 function detectLocation(button){
  if(!navigator.geolocation)return tell('Brauzeringiz joylashuvni aniqlashni qo‘llamaydi.');

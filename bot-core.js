@@ -1,4 +1,4 @@
-import {library,models,offers,onRequest,quote,money,delivery} from './js/catalog.js';
+import {rentalPrice,tariffNote,library,models,offers,onRequest,quote,money,delivery} from './js/catalog.js';
 import {covers,gameLabel} from './js/covers.js';
 import {decodeCartParam,buildSiteUrl} from './js/deeplink.js';
 import {get,run} from './db.js';
@@ -6,7 +6,7 @@ import {get,run} from './db.js';
 const FEATURED=['GTA 6','EA Sports FC 26','Mortal Kombat 1','Forza Horizon 5','Red Dead Redemption 2','Spider-Man 2','It Takes Two','UFC 5'];
 export const GAME_NAMES=[...FEATURED,...[...library.keys()].filter(n=>!FEATURED.includes(n))];
 const STATUS_LABELS={new:'🆕 Yangi',confirmed:'✅ Tasdiqlandi',delivering:'🚗 Yo‘lda',done:'🏁 Yakunlandi',cancelled:'❌ Bekor qilindi'};
-const WEEKEND_NOTE='Shanba va yakshanba kunlari PS5 narxi o‘zgarishi mumkin. Narxni telefon orqali aniqlashtiring.';
+const WEEKEND_NOTE='Shanba–yakshanba: PS3 — 150 000, PS4 — 200 000, PS5 — 300 000 so‘m.';
 
 export const clean=(str,max=160)=>typeof str==='string'?str.trim().slice(0,max):'';
 export const tzDate=()=>new Date(Date.now()+5*3600000).toISOString().slice(0,10);
@@ -223,12 +223,12 @@ export function createBot(options={}){
   ].join('\n');
  }
 
- function formatBundleCard(cart){
+ function formatBundleCard(cart,date){
   const pack=offers[cart.model].kits[cart.kit-1];
   const lines=[
    `🎮 <b>PlayStation ${cart.model[2]}</b>${cart.model!=='PS3'?` · <b>To‘plam #${cart.kit}</b>`:''}`,
    `⏱ Muddat: <b>20 soat</b> · 🎮 <b>4 ta ${cart.model==='PS4'?'original ':''}geympad</b>`,
-   `💰 Ijara narxi: <b>${money(quote(cart))}</b>`,
+   `💰 Ijara narxi: <b>${money(quote(cart,date))}</b>`,
    `🚚 Yetkazish: <b>${delivery(cart.model)}</b>`,
    `🪪 Garov: pasport yoki haydovchilik guvohnomasining asli`
   ];
@@ -243,9 +243,7 @@ export function createBot(options={}){
   if(cart.request){
    lines.push(`\n📝 <b>Qo‘shimcha o‘yin so‘rovi:</b> ${escHtml(cart.request)}`);
   }
-  if(cart.model==='PS5'){
-   lines.push(`\n⚠️ <i>${WEEKEND_NOTE}</i>`);
-  }
+  lines.push(tariffNote(cart.model));
   return lines.join('\n');
  }
 
@@ -280,15 +278,15 @@ export function createBot(options={}){
   const text=[
    '🎮 <b>Konsolni tanlang</b>',
    'Har bir to‘plamga <b>20 soat</b> va <b>4 ta geympad</b> kiradi:\n',
-   '🔵 <b>PlayStation 3</b> — <b>100 000 so‘m</b> (Klassik, yetkazish manzilga qarab)',
-   '🟡 <b>PlayStation 4</b> — <b>150 000 so‘m</b> (9 ta to‘plam, 4 ta original geympad)',
-   `🟢 <b>PlayStation 5</b> — <b>400 000 so‘m</b> (5 ta to‘plam, har birida GTA 6, shahar ichida bepul yetkazish)\n⚠️ <i>${WEEKEND_NOTE}</i>`
+   `🔵 <b>PlayStation 3</b> — <b>${money(rentalPrice("PS3"))}</b> (Klassik, yetkazish manzilga qarab)`,
+   `🟡 <b>PlayStation 4</b> — <b>${money(rentalPrice("PS4"))}</b> (9 ta to‘plam, 4 ta original geympad)`,
+   `🟢 <b>PlayStation 5</b> — <b>${money(rentalPrice("PS5"))}</b> (5 ta to‘plam, har birida GTA 6, shahar ichida bepul yetkazish)\n⚠️ <i>${WEEKEND_NOTE}</i>`
   ].join('\n');
   const reply_markup={
    inline_keyboard:[
-    [{text:'🔵 PlayStation 3 — 100 000 so‘m',callback_data:'m:PS3'}],
-    [{text:'🟡 PlayStation 4 (9 ta to‘plam) — 150 000 so‘m',callback_data:'m:PS4'}],
-    [{text:'🟢 PlayStation 5 (5 ta to‘plam) — 400 000 so‘m',callback_data:'m:PS5'}],
+    [{text:`🔵 PlayStation 3 — ${money(rentalPrice("PS3"))}`,callback_data:'m:PS3'}],
+    [{text:`🟡 PlayStation 4 (9 ta to‘plam) — ${money(rentalPrice("PS4"))}`,callback_data:'m:PS4'}],
+    [{text:`🟢 PlayStation 5 (5 ta to‘plam) — ${money(rentalPrice("PS5"))}`,callback_data:'m:PS5'}],
     [{text:'🕹 O‘yinlar katalogini ko‘rish',callback_data:'cat:all:0'}],
     ...supportButtons()
    ]
@@ -311,10 +309,10 @@ export function createBot(options={}){
   }
   const text=[
    `🎮 <b>PlayStation ${model[2]}</b>${list.length>1?` · <b>To‘plam #${kitIdx}</b>`:''}`,
-   `💰 Narxi: <b>${money(pack.price)}</b> · 20 soat · 4 ta ${model==='PS4'?'original ':''}geympad`,
+   `💰 Narxi: <b>${money(rentalPrice(model))}</b> · 20 soat · 4 ta ${model==='PS4'?'original ':''}geympad`,
    `🚚 Yetkazish: <b>${delivery(model)}</b>`,
    model==='PS3'?'\n🕹 PS3 uchun mashhur o‘yinlar mavjud. Kerakli o‘yin nomini buyurtmada yozing.':`\n🕹 <b>To‘plamdagi o‘yinlar:</b>\n${pack.games.map(g=>'• '+escHtml(gameLabel(g))).join('\n')}`,
-   model==='PS5'?`\n⚠️ <i>${WEEKEND_NOTE}</i>`:''
+   tariffNote(model)
   ].filter(Boolean).join('\n');
   const reply_markup={
    inline_keyboard:[
@@ -436,7 +434,7 @@ export function createBot(options={}){
  async function sendTermsInfo(chatId){
   const text=[
    'ℹ️ <b>PlayStation Prokat — Qanday ishlaydi?</b>\n',
-   '<b>01. To‘plamni tanlang</b>\nPS3, PS4 yoki PS5 ni tanlang. Barcha PS4 to‘plamlari bir xil narxda (150 000 so‘m). PS5 — 400 000 so‘m, barchasida GTA 6 bor.\n',
+   '<b>01. To‘plamni tanlang</b>\nPS3, PS4 yoki PS5 ni tanlang. Dushanba–juma kunlari barcha PS4 to‘plamlari bir xil narxda (150 000 so‘m). PS5 — 400 000 so‘m, barchasida GTA 6 bor.\n',
    '<b>02. O‘yinlarni belgilang</b>\nKatalogdan qo‘shimcha o‘yin qo‘shing yoki xohlagan o‘yiningiz nomini yozib qoldiring.\n',
    '<b>03. Lokatsiya va telefon</b>\nLokatsiyangizni bitta bosish bilan yuboring va ishlaydigan telefon raqamingizni qoldiring. PS5 uchun shahar ichida yetkazish bepul.\n',
    '🪪 <b>Garov sharti:</b> Ijara vaqtida pasport yoki haydovchilik guvohnomasining asli olib qolinadi.',
@@ -504,7 +502,7 @@ export function createBot(options={}){
    `📅 Ijara sanasi: <b>${escHtml(date)}</b>`,
    `📍 Manzil: <b>${escHtml(d.address||'Kiritilmagan')}</b>`,
    d.note?`📝 Izoh: ${escHtml(d.note)}`:'',
-   '\n'+formatBundleCard(user.cart)
+   '\n'+formatBundleCard(user.cart,date)
   ].filter(Boolean).join('\n');
   await safeSend(chatId,text,{
    reply_markup:{
@@ -558,8 +556,8 @@ export function createBot(options={}){
   if(!user.cart)return sendConsolesMenu(chatId);
   const d=user.draft||{};
   const cart=user.cart;
-  const total=quote(cart);
   const requested=d.requestedDate||tzDate();
+  const total=quote(cart,requested);
   const address=clean(d.address||'',250);
   const workingPhone=phoneNumber(d.workingPhone||user.contact_phone||user.phone);
   if(!address||!workingPhone)return askWorkingPhone(chatId,user,address||'Manzil');
@@ -586,7 +584,7 @@ export function createBot(options={}){
    `📅 Sana: <b>${escHtml(requested)}</b>`,
    `📍 Manzil: <b>${escHtml(address)}</b>`,
    note?`📝 Izoh: ${escHtml(note)}`:'',
-   '\n'+formatBundleCard(cart),
+   '\n'+formatBundleCard(cart,requested),
    `\n📞 Tezkor bog‘lanish: <b>${escHtml(supportPhone)}</b>`,
    `💬 Yordam kerak bo‘lsa qo‘llab-quvvatlashga yozing.`
   ].filter(Boolean).join('\n');

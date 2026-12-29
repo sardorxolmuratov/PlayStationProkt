@@ -43,7 +43,14 @@ export const onRequest=(model,name)=>library.get(name)?.includes(model)&&!offers
 export const mismatch='Afsuski, sizning PlayStation modelingiz ushbu o‘yin uchun moslashtirilmagan.';
 export const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';
 export const delivery=m=>m==='PS5'?'Shahar ichida bepul':'Manzilga qarab';
-export function quote(c){
+export const weekendRates={PS3:150000,PS4:200000,PS5:300000};
+export const rentalToday=()=>new Date(Date.now()+5*3600000).toISOString().slice(0,10);
+export function rentalPrice(model,date=rentalToday()){
+ const day=new Date(date+'T00:00:00Z').getUTCDay();
+ return day===6||day===0?weekendRates[model]:offers[model].kits[0].price;
+}
+export const tariffNote=model=>'Dushanba–juma: '+money(offers[model].kits[0].price)+'. Shanba–yakshanba: '+money(weekendRates[model])+'.';
+export function quote(c,date){
  if(!c||!models.includes(c.model))throw Error('Avval konsolni tanlang.');
  const pack=offers[c.model].kits[c.kit-1];
  if(!Number.isInteger(c.kit)||!pack||c.hours!==20||c.pads!==4||
@@ -53,5 +60,5 @@ export function quote(c){
    if(!library.get(game)?.includes(c.model))throw Error(mismatch);
    if(pack.games.includes(game))throw Error('O‘yin to‘plamda bor.');
  }
- return pack.price;
+ return rentalPrice(c.model,date);
 }

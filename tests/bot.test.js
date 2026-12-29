@@ -115,7 +115,7 @@ test('Website /api/tg-draft saves full bundle and full Telegram order generates 
  const m2=h.sent.at(-1);
  assert.match(m2.text,/PlayStation 5/);
  assert.match(m2.text,/To‘plam #2/);
- assert.match(m2.text,/400 000 so‘m/);
+ assert.match(m2.text,/(400|300) 000 so‘m/);
  assert.match(m2.text,/Mana shu sizning to‘plamingizmi/);
 
  // User presses "Yo'q" / "Boshqasini tanlash" -> chooses PS4 #4
@@ -125,7 +125,7 @@ test('Website /api/tg-draft saves full bundle and full Telegram order generates 
  await h.press('k:PS4:4');
  await h.press('pick:PS4:4');
  assert.match(h.sent.at(-1).text,/PlayStation 4/);
- assert.match(h.sent.at(-1).text,/150 000 so‘m/);
+ assert.match(h.sent.at(-1).text,/(150|200) 000 so‘m/);
  assert.match(h.sent.at(-1).text,/Mana shu sizning to‘plamingizmi/);
 
  // Confirm bundle -> requests one-tap location
@@ -143,6 +143,8 @@ test('Website /api/tg-draft saves full bundle and full Telegram order generates 
  // User enters working phone -> shows confirmation -> submits order -> gets order number #1
  await h.sendText('99 777 88 99');
  assert.match(h.sent.at(-1).text,/997778899/);
+ await h.press('order:date:2099-12-12');
+ assert.match(h.sent.at(-1).text,/200 000/);
  await h.press('order:submit');
 
  const customerMsgs=h.sent.filter(m=>m.chat_id===555001);
@@ -159,7 +161,7 @@ test('Website /api/tg-draft saves full bundle and full Telegram order generates 
  assert.equal(h.locations[0].chat_id,999000);
 
  const dbOrder=await get('SELECT * FROM tg_orders WHERE id=1');
- assert.equal(dbOrder.total,150000);
+ assert.equal(dbOrder.total,200000);
  assert.equal(dbOrder.contact_phone,'+998997778899');
 });
 

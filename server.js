@@ -152,10 +152,11 @@ async function api(req,res,path,queryStr){
    return send({ok:true});
  }
  if(path==='/api/order'){
-   const cart=checkCart(body.cart),total=quote(cart);
+   const cart=checkCart(body.cart);
    const address=clean(body.address,250);
    const date=clean(body.date,10),note=clean(body.note,500),key=clean(body.requestId,70);
    if(!/^[a-z\d-]{15,70}$/i.test(key)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<tzDate()||address.length<4)reject('Sana va manzilni tekshiring.');
+   const total=quote(cart,date);
    if(!await get('SELECT id FROM orders WHERE uid=? AND requestId=?',uid,key)){
      limit(uid+'-orders',12);
      await (await database()).batch([

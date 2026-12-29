@@ -42,7 +42,9 @@ test('All 15 rental options have the correct 20-hour bundled price',()=>{
  assert.deepEqual(models.map(m=>offers[m].kits.length),[1,9,5]);
  for(const model of models)for(let kit=1;kit<=offers[model].kits.length;kit++){
    const expected=model==='PS3'?100000:model==='PS5'?400000:150000;
-   assert.equal(quote({...cart,model,kit}),expected);
+   const weekend={PS3:150000,PS4:200000,PS5:300000}[model];
+   for(const [date,price] of [['2027-01-01',expected],['2027-01-02',weekend],['2027-01-03',weekend],['2027-01-04',expected]])
+    assert.equal(quote({...cart,model,kit},date),price);
  }
  assert.equal(delivery('PS5'),'Shahar ichida bepul');
  for(const model of ['PS3','PS4'])assert.equal(delivery(model),'Manzilga qarab');
@@ -62,8 +64,8 @@ test('Reject invalid rentals, duplicates, oversized requests and incompatible ti
  }
  assert.throws(()=>quote({...cart,model:'PS4',extras:['GTA 6']}),{message:mismatch});
  assert.throws(()=>quote({...cart,extras:['Blur']}),{message:mismatch});
- assert.equal(quote({...cart,model:'PS3',extras:['Blur']}),100000);
- assert.equal(quote({...cart,extras:['UFC 5']}),400000);
+ assert.equal(quote({...cart,model:'PS3',extras:['Blur']},'2027-01-01'),100000);
+ assert.equal(quote({...cart,extras:['UFC 5']},'2027-01-01'),400000);
 });
 test('Registration, persistent cart, login by phone and email, orders and user separation',async()=>{
  const request=client(),other=client();
@@ -102,8 +104,8 @@ test('Registration, persistent cart, login by phone and email, orders and user s
  assert.equal(b.user.email,null);
  assert.deepEqual(b.orders,[]);
  await other('order',order,401);
- const second=await other('order',{...order,uid:b.user.id,cart});
- assert.equal(second.orders[0].total,400000);
+ const second=await other('order',{...order,uid:b.user.id,cart,date:'2099-12-12'});
+ assert.equal(second.orders[0].total,300000);
  assert.equal((await request('me')).orders.length,1);
 });
 test('Static assets, SEO and private data boundary',async()=>{
@@ -111,10 +113,10 @@ test('Static assets, SEO and private data boundary',async()=>{
  assert.ok(html.includes(`rel="canonical" href="${url}/"`));
  const schema=JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
  assert.equal(schema.telephone,'+998998907303');
- assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(o=>o.price),[100000,150000,400000]);
+ assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(o=>o.price),[100000,150000,400000,150000,200000,300000]);
  assert.ok(html.includes('150 000 <'));
  assert.ok(html.includes('400 000 <'));
- assert.ok(html.includes('Shanba va yakshanba kunlari PS5 narxi o‘zgarishi mumkin.'));
+ assert.ok(html.includes('Shanba–yakshanba'));
  assert.equal(schema.name,'PlayStation Prokat');
  assert.ok((await (await sendRequest(url+'/sitemap.xml')).text()).includes(url+'/'));
  assert.ok((await (await sendRequest(url+'/robots.txt')).text()).includes(url+'/sitemap.xml'));
@@ -142,7 +144,7 @@ test('Extra titles are available by request outside the existing packs',()=>{
   for(const model of ['PS4','PS5'])for(const [i,pack] of offers[model].kits.entries()){
    const included=pack.games.includes(game);
    if(['UFC 3','PES 27'].includes(game))assert.ok(onRequest(model,game));
-   assert.equal(quote({...cart,model,kit:i+1,extras:included?[]:[game]}),model==='PS4'?150000:400000);
+   assert.equal(quote({...cart,model,kit:i+1,extras:included?[]:[game]},'2027-01-01'),model==='PS4'?150000:400000);
   }
  }
  assert.throws(()=>quote({...cart,model:'PS3',extras:['PES 27']}),{message:mismatch});
